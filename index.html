@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberHack SL — Official Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #060913;
+            color: #f1f5f9;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .cyber-grid {
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                text-shadow: 0 0 12px rgba(34, 211, 238, 0.55), 0 0 28px rgba(59, 130, 246, 0.3);
+            }
+            50% {
+                text-shadow: 0 0 20px rgba(192, 132, 252, 0.7), 0 0 38px rgba(34, 211, 238, 0.45);
+            }
+        }
+
+        .cyber-title-glow {
+            animation: titleGlow 3.2s ease-in-out infinite;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45);
+            }
+            70% {
+                box-shadow: 0 0 0 12px rgba(34, 211, 238, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+            }
+        }
+
+        .avatar-pulse {
+            animation: pulseRing 2.8s infinite;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+    </style>
+</head>
+<body class="cyber-grid antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+    <!-- Top Utility Bar -->
+    <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-full">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+                <span id="statusText" class="font-medium">Public Mode • Visitor View</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-full">
+                <i id="dbStatusIcon" class="fa-solid fa-database text-amber-400"></i>
+                <span id="dbStatusText" class="font-medium">Database: Connecting...</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button
+                id="adminManageBtn"
+                type="button"
+                onclick="openAdminModal()"
+                class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+            >
+                <i class="fa-solid fa-sliders"></i>
+                <span>Manage Site</span>
+            </button>
+
+            <button
+                id="adminAuthBtn"
+                type="button"
+                onclick="handleAdminAuthClick()"
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/95 hover:bg-slate-800 text-cyan-300 border border-cyan-500/35 transition cursor-pointer"
+            >
+                <i id="adminAuthIcon" class="fa-solid fa-lock"></i>
+                <span id="adminAuthLabel">Admin Login</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
+        <!-- 1. Header Banner with Cover Image, Title & Profile Picture -->
+        <section class="relative rounded-3xl overflow-hidden border border-slate-800/90 bg-slate-900 shadow-2xl">
+            <div class="relative h-48 sm:h-64 md:h-72 w-full overflow-hidden bg-slate-950">
+                <img
+                    id="coverImageEl"
+                    src="https://placehold.co/1200x420/090d1a/22d3ee?text=CyberHack+SL+Cover+Banner"
+                    onerror="this.onerror=null;this.src='https://placehold.co/1200x420/090d1a/22d3ee?text=CyberHack+SL';"
+                    alt="CyberHack SL Cover Banner"
+                    class="w-full h-full object-cover object-center opacity-80"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent"></div>
+
+                <!-- Cover Camera Button (Admin Only) -->
+                <button
+                    id="coverUploadBtn"
+                    type="button"
+                    onclick="triggerImageUpload('cover')"
+                    title="Change Cover Image (Admin Only)"
+                    class="hidden absolute top-3 right-3 sm:top-4 sm:right-4 z-20 items-center gap-2 px-3 py-2 rounded-xl bg-slate-950/85 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/40 text-xs sm:text-sm font-semibold shadow-lg transition cursor-pointer"
+                >
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Change Cover</span>
+                </button>
+                <input id="coverFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageSelected(event, 'cover')" />
+            </div>
+
+            <!-- Profile Row + Main Title -->
+            <div class="relative z-10 px-4 sm:px-8 pb-6 sm:pb-8 -mt-14 sm:-mt-16 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4">
+                <div class="flex flex-col sm:flex-row items-center sm:items-end gap-4 text-center sm:text-left">
+                    <div class="relative shrink-0">
+                        <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 avatar-pulse">
+                            <img
+                                id="profileImageEl"
+                                src="https://placehold.co/240x240/0f172a/38bdf8?text=CH+SL"
+                                onerror="this.onerror=null;this.src='https://placehold.co/240x240/0f172a/38bdf8?text=CH+SL';"
+                                alt="CyberHack SL Profile Picture"
+                                class="w-full h-full rounded-full object-cover bg-slate-900 border-2 border-slate-950"
+                            />
+                        </div>
+
+                        <!-- Profile Camera Button (Admin Only) -->
+                        <button
+                            id="profileUploadBtn"
+                            type="button"
+                            onclick="triggerImageUpload('profile')"
+                            title="Change Profile Picture (Admin Only)"
+                            class="hidden absolute bottom-0.5 right-0.5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 border-2 border-slate-950 items-center justify-center shadow-lg transition cursor-pointer"
+                        >
+                            <i class="fa-solid fa-camera text-sm"></i>
+                        </button>
+                        <input id="profileFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageSelected(event, 'profile')" />
+                    </div>
+
+                    <div class="pb-1">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 mb-1.5">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Official Hub</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white cyber-title-glow">
+                            CyberHack <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-purple-400">SL</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Google Drive Downloads, Official Social Channels &amp; Community Feedback
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2 & 3. Middle Grid: Left (YouTube & Facebook Quick Buttons) + Right (Download Center) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            <!-- Left Column (3. Social Buttons: YouTube & Facebook) -->
+            <aside class="lg:col-span-4 glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes text-cyan-400"></i>
+                        <span>Social Links</span>
+                    </h2>
+                    <span class="text-xs text-slate-400">Quick Access</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                    <a
+                        id="youtubeMainLink"
+                        href="https://www.youtube.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 hover:border-red-400 transition"
+                    >
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center text-xl shadow-md shadow-red-600/30 shrink-0">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm sm:text-base group-hover:text-red-300 transition">YouTube</div>
+                                <div class="text-xs text-slate-300 truncate max-w-[170px]" id="youtubeUrlPreview">Open YouTube Channel</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-red-300 text-sm"></i>
+                    </a>
+
+                    <a
+                        id="facebookMainLink"
+                        href="https://www.facebook.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/35 hover:border-blue-400 transition"
+                    >
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-md shadow-blue-600/30 shrink-0">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm sm:text-base group-hover:text-blue-300 transition">Facebook</div>
+                                <div class="text-xs text-slate-300 truncate max-w-[170px]" id="facebookUrlPreview">Open Facebook Page</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-blue-300 text-sm"></i>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Right Column (2. Download Center with Search & Google Drive Links) -->
+            <section class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                            <i class="fa-brands fa-google-drive text-cyan-400"></i>
+                            <span>Download Center</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Search file name and download directly from Google Drive</p>
+                    </div>
+                    <span id="fileCountBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+                        0 Files
+                    </span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 text-slate-400 pointer-events-none"></i>
+                    <input
+                        id="fileSearchInput"
+                        type="text"
+                        oninput="filterFiles()"
+                        placeholder="Search by file name..."
+                        class="w-full pl-11 pr-20 py-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 focus:outline-none text-sm sm:text-base text-white placeholder-slate-400 transition"
+                    />
+                    <button
+                        id="clearSearchBtn"
+                        type="button"
+                        onclick="clearSearch()"
+                        class="hidden absolute right-3 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                    >
+                        Clear
+                    </button>
+                </div>
+
+                <!-- File List Container -->
+                <div id="downloadFilesList" class="space-y-3 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
+            </section>
+        </div>
+
+        <!-- 4. Subscribe & Follow Action Row -->
+        <section class="glass-panel rounded-3xl p-4 sm:p-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-left">
+                    <h2 class="text-lg sm:text-xl font-bold text-white">Support CyberHack SL</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Subscribe to our YouTube channel and follow our Facebook page for updates</p>
+                </div>
+
+                <div class="w-full md:w-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a
+                        id="subscribeYoutubeBtn"
+                        href="https://www.youtube.com?sub_confirmation=1"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-lg shadow-red-600/25 transition"
+                    >
+                        <i class="fa-brands fa-youtube text-lg"></i>
+                        <span>SUBSCRIBE YouTube</span>
+                    </a>
+
+                    <a
+                        id="followFacebookBtn"
+                        href="https://www.facebook.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-600/25 transition"
+                    >
+                        <i class="fa-brands fa-facebook text-lg"></i>
+                        <span>FOLLOW Facebook</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Feedback Center -->
+        <section class="glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                        <i class="fa-solid fa-comments text-cyan-400"></i>
+                        <span>Feedback Center</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Leave your comment or review about CyberHack SL</p>
+                </div>
+                <span id="commentCountBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25">
+                    0 Comments
+                </span>
+            </div>
+
+            <!-- Comment Form -->
+            <form id="feedbackForm" onsubmit="submitFeedback(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-4">
+                    <input
+                        id="feedbackNameInput"
+                        type="text"
+                        required
+                        maxlength="50"
+                        placeholder="Your Name"
+                        class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 focus:outline-none text-sm sm:text-base text-white placeholder-slate-400"
+                    />
+                </div>
+                <div class="md:col-span-6">
+                    <input
+                        id="feedbackTextInput"
+                        type="text"
+                        required
+                        maxlength="300"
+                        placeholder="Write your feedback or comment..."
+                        class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 focus:outline-none text-sm sm:text-base text-white placeholder-slate-400"
+                    />
+                </div>
+                <div class="md:col-span-2">
+                    <button
+                        type="submit"
+                        class="w-full h-full py-3 px-4 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 transition cursor-pointer"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Post</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Comments List -->
+            <div id="feedbackCommentsList" class="space-y-3 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
+        </section>
+    </main>
+
+    <!-- Admin Password Modal -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel rounded-3xl p-6 space-y-4 border border-cyan-500/30 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-cyan-400"></i>
+                    <span>Admin Login</span>
+                </h3>
+                <button type="button" onclick="closeLoginModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">Enter the Admin password to unlock editing, Google Drive links, photos, and comment controls.</p>
+            <form onsubmit="submitAdminPassword(event)" class="space-y-3">
+                <input
+                    id="adminPasswordInput"
+                    type="password"
+                    required
+                    placeholder="Enter Admin Password"
+                    class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm sm:text-base text-white"
+                />
+                <p id="loginErrorMsg" class="hidden text-xs text-rose-400 font-medium"></p>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
+                        Unlock Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Manage Site Modal -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="w-full max-w-3xl glass-panel rounded-3xl p-5 sm:p-6 space-y-6 border border-cyan-500/30 shadow-2xl my-auto max-h-[90vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-cyan-400"></i>
+                    <span>Manage Site (Admin Only)</span>
+                </h3>
+                <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Social Links Editor -->
+            <div class="space-y-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                <h4 class="font-bold text-sm sm:text-base text-cyan-300">Official YouTube &amp; Facebook Links</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">YouTube Channel URL</label>
+                        <input id="adminYoutubeInput" type="url" placeholder="https://youtube.com/@..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Facebook Page URL</label>
+                        <input id="adminFacebookInput" type="url" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+                    </div>
+                </div>
+                <button type="button" onclick="saveSocialLinks()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer">
+                    Save Social Links
+                </button>
+            </div>
+
+            <!-- Add Google Drive File -->
+            <div class="space-y-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                <h4 class="font-bold text-sm sm:text-base text-cyan-300">Add Google Drive File</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="newFileNameInput" type="text" placeholder="File Name (e.g. Tool Pack v1.zip)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+                    <input id="newFileUrlInput" type="url" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm text-white" />
+                </div>
+                <button type="button" onclick="addNewDriveFile()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Drive File
+                </button>
+
+                <div id="adminFilesList" class="space-y-2 pt-2"></div>
+            </div>
+
+            <!-- Manage Feedback Comments -->
+            <div class="space-y-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-bold text-sm sm:text-base text-cyan-300">Manage Feedback Comments</h4>
+                    <button type="button" onclick="clearAllFeedbacks()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+                        Clear All Comments
+                    </button>
+                </div>
+                <div id="adminCommentsList" class="space-y-2 max-h-48 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <!-- Export Hosted HTML & Sync -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="syncNowWithDatabase()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition cursor-pointer">
+                        <i class="fa-solid fa-rotate mr-1.5"></i> Sync Database Now
+                    </button>
+                    <button type="button" onclick="testDatabaseConnection()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                        <i class="fa-solid fa-vial-circle-check mr-1.5"></i> Test DB Connection
+                    </button>
+                </div>
+                <button type="button" onclick="downloadReadyToHostHtml()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-500 text-white transition cursor-pointer">
+                    <i class="fa-solid fa-download mr-1.5"></i> Download Ready-to-Host HTML
+                </button>
+            </div>
+
+            <!-- Live Database Diagnostic Box -->
+            <div id="dbTestResultBox" class="hidden p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 text-xs space-y-1"></div>
+
+            <!-- Custom Firebase Config Connector (Optional Override) -->
+            <div class="space-y-3 bg-slate-950/75 p-4 rounded-2xl border border-cyan-500/25">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-sm sm:text-base text-cyan-300">
+                        <i class="fa-solid fa-fire mr-1.5 text-amber-400"></i>
+                        Connected Firebase Project: <span class="text-emerald-400">syberhack-72dff</span>
+                    </h4>
+                    <span class="text-[11px] text-slate-400">Auto-connected on every load</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Your Firebase database is already built into this file and connects automatically. You only need the box below if you ever want to switch to a different Firebase project.
+                </p>
+                <textarea
+                    id="adminFirebaseConfigInput"
+                    rows="3"
+                    placeholder='Optional: Paste a different firebaseConfig here only if you want to override the built-in config...'
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-cyan-100"
+                ></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="saveAndConnectFirebaseConfig()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+                        <i class="fa-solid fa-plug mr-1"></i> Override &amp; Connect
+                    </button>
+                    <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+                        Use Built-in Default Config
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 border border-cyan-400/40 text-white text-xs sm:text-sm font-semibold shadow-2xl">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-cyan-400"></i>
+        <span id="toastMessage">Saved</span>
+    </div>
+
+    <script type="module">
+        // Import Firebase SDK modules for cloud persistence across all visitors
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            collection,
+            addDoc,
+            deleteDoc,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Built-in Permanent Firebase Configuration (Auto-connects on every device & visit)
+        const BUILTIN_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCLDPsgRouzjuTwTPtKE0C4z-zRayWB4X0",
+            authDomain: "syberhack-72dff.firebaseapp.com",
+            projectId: "syberhack-72dff",
+            storageBucket: "syberhack-72dff.firebasestorage.app",
+            messagingSenderId: "857642905844",
+            appId: "1:857642905844:web:0ecbdd9a99fe38f947aea1",
+            measurementId: "G-ET1DCG8B1X"
+        };
+
+        // Admin password required to unlock editing, photo uploads, links, and comment deletion
+        const ADMIN_PASSWORD = "80187364";
+        const STORAGE_ADMIN_KEY = "cyberhack_sl_admin_unlocked_v1";
+        const STORAGE_CONFIG_KEY = "cyberhack_sl_local_config_v1";
+        const STORAGE_COMMENTS_KEY = "cyberhack_sl_local_comments_v1";
+        const STORAGE_FIREBASE_KEY = "cyberhack_sl_custom_firebase_config_v1";
+
+        // Default site configuration used before cloud/local customizations are saved
+        const DEFAULT_CONFIG = {
+            coverImage: "https://placehold.co/1200x420/090d1a/22d3ee?text=CyberHack+SL+Cover+Banner",
+            profileImage: "https://placehold.co/240x240/0f172a/38bdf8?text=CH+SL",
+            youtubeUrl: "https://www.youtube.com",
+            facebookUrl: "https://www.facebook.com",
+            files: [
+                {
+                    id: "sample-1",
+                    name: "CyberHack SL Starter Toolkit.zip",
+                    url: "https://drive.google.com"
+                },
+                {
+                    id: "sample-2",
+                    name: "Network Security Checklist.pdf",
+                    url: "https://drive.google.com"
+                }
+            ]
+        };
+
+        // Default comments shown when no comments exist yet
+        const DEFAULT_COMMENTS = [
+            {
+                id: "welcome-comment-1",
+                name: "Kasun Perera",
+                text: "Awesome layout! Super clean and easy to find files on CyberHack SL.",
+                createdAt: Date.now() - 3600000
+            }
+        ];
+
+        // Application state
+        let isAdmin = sessionStorage.getItem(STORAGE_ADMIN_KEY) === "true";
+        let currentConfig = loadLocalConfig();
+        let currentComments = loadLocalComments();
+        let db = null;
+        let auth = null;
+        let siteDocRef = null;
+        let commentsColRef = null;
+        let dbConnected = false;
+        let toastTimeout = null;
+        let unsubSiteSnapshot = null;
+        let unsubCommentsSnapshot = null;
+
+        // Update Database status indicator in the top bar
+        function updateDbStatusUI(connected, labelText) {
+            dbConnected = Boolean(connected);
+            const icon = document.getElementById("dbStatusIcon");
+            const text = document.getElementById("dbStatusText");
+            if (!icon || !text) return;
+
+            if (dbConnected) {
+                icon.className = "fa-solid fa-database text-emerald-400";
+                text.textContent = labelText || "Database: Connected & Synced";
+            } else {
+                icon.className = "fa-solid fa-database text-amber-400";
+                text.textContent = labelText || "Database: Local Storage";
+            }
+        }
+
+        // Sort comments newest-first in memory
+        function sortCommentsNewestFirst(list) {
+            return [...list].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        }
+
+        // Safely parse JSON from localStorage with fallback
+        function safeJsonParse(raw, fallback) {
+            try {
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        // Load saved configuration from localStorage
+        function loadLocalConfig() {
+            const saved = safeJsonParse(localStorage.getItem(STORAGE_CONFIG_KEY), null);
+            if (!saved || typeof saved !== "object") {
+                return structuredClone(DEFAULT_CONFIG);
+            }
+            return {
+                coverImage: saved.coverImage || DEFAULT_CONFIG.coverImage,
+                profileImage: saved.profileImage || DEFAULT_CONFIG.profileImage,
+                youtubeUrl: saved.youtubeUrl || DEFAULT_CONFIG.youtubeUrl,
+                facebookUrl: saved.facebookUrl || DEFAULT_CONFIG.facebookUrl,
+                files: Array.isArray(saved.files) ? saved.files : structuredClone(DEFAULT_CONFIG.files)
+            };
+        }
+
+        // Save configuration to localStorage
+        function saveLocalConfig(cfg) {
+            try {
+                localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
+            } catch (err) {
+                console.warn("Local storage quota or restriction:", err);
+            }
+        }
+
+        // Load saved comments from localStorage
+        function loadLocalComments() {
+            const saved = safeJsonParse(localStorage.getItem(STORAGE_COMMENTS_KEY), null);
+            if (!Array.isArray(saved)) {
+                return structuredClone(DEFAULT_COMMENTS);
+            }
+            return saved;
+        }
+
+        // Save comments to localStorage
+        function saveLocalComments(comments) {
+            try {
+                localStorage.setItem(STORAGE_COMMENTS_KEY, JSON.stringify(comments));
+            } catch (err) {
+                console.warn("Local storage quota or restriction:", err);
+            }
+        }
+
+        // Escape HTML strings to prevent XSS
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        // Sanitize URLs to ensure safe http/https links
+        function sanitizeUrl(url, fallback = "https://www.google.com") {
+            const trimmed = String(url ?? "").trim();
+            if (!trimmed) return fallback;
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(trimmed)) {
+                return "https://" + trimmed;
+            }
+            return fallback;
+        }
+
+        // Show non-blocking toast notification
+        function triggerActionToast(message, isError = false) {
+            const banner = document.getElementById("toastBanner");
+            const icon = document.getElementById("toastIcon");
+            const text = document.getElementById("toastMessage");
+            if (!banner || !icon || !text) return;
+
+            text.textContent = message;
+            icon.className = isError
+                ? "fa-solid fa-circle-exclamation text-rose-400"
+                : "fa-solid fa-circle-check text-cyan-400";
+
+            banner.classList.remove("hidden");
+            banner.classList.add("flex");
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add("hidden");
+                banner.classList.remove("flex");
+            }, 3200);
+        }
+
+        // Update UI visibility and labels based on Admin vs Visitor mode
+        function applyAdminModeUI() {
+            const statusDot = document.getElementById("statusDot");
+            const statusText = document.getElementById("statusText");
+            const manageBtn = document.getElementById("adminManageBtn");
+            const authIcon = document.getElementById("adminAuthIcon");
+            const authLabel = document.getElementById("adminAuthLabel");
+            const coverUploadBtn = document.getElementById("coverUploadBtn");
+            const profileUploadBtn = document.getElementById("profileUploadBtn");
+
+            if (isAdmin) {
+                statusDot.className = "w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block";
+                statusText.textContent = "Admin Mode • Full Edit Unlocked";
+                manageBtn.classList.remove("hidden");
+                manageBtn.classList.add("flex");
+                authIcon.className = "fa-solid fa-lock-open";
+                authLabel.textContent = "Lock Admin";
+
+                coverUploadBtn.classList.remove("hidden");
+                coverUploadBtn.classList.add("flex");
+                profileUploadBtn.classList.remove("hidden");
+                profileUploadBtn.classList.add("flex");
+            } else {
+                statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block";
+                statusText.textContent = "Public Mode • Visitor View";
+                manageBtn.classList.add("hidden");
+                manageBtn.classList.remove("flex");
+                authIcon.className = "fa-solid fa-lock";
+                authLabel.textContent = "Admin Login";
+
+                coverUploadBtn.classList.add("hidden");
+                coverUploadBtn.classList.remove("flex");
+                profileUploadBtn.classList.add("hidden");
+                profileUploadBtn.classList.remove("flex");
+            }
+
+            renderComments();
+            if (isAdmin) {
+                renderAdminFilesList();
+                renderAdminCommentsList();
+            }
+        }
+
+        // Apply config values (images, social links, files) to the DOM
+        function applyConfigToUI(cfg) {
+            currentConfig = {
+                coverImage: cfg.coverImage || DEFAULT_CONFIG.coverImage,
+                profileImage: cfg.profileImage || DEFAULT_CONFIG.profileImage,
+                youtubeUrl: sanitizeUrl(cfg.youtubeUrl, DEFAULT_CONFIG.youtubeUrl),
+                facebookUrl: sanitizeUrl(cfg.facebookUrl, DEFAULT_CONFIG.facebookUrl),
+                files: Array.isArray(cfg.files) ? cfg.files : []
+            };
+            saveLocalConfig(currentConfig);
+
+            const coverEl = document.getElementById("coverImageEl");
+            const profileEl = document.getElementById("profileImageEl");
+            if (coverEl) coverEl.src = currentConfig.coverImage;
+            if (profileEl) profileEl.src = currentConfig.profileImage;
+
+            const ytMain = document.getElementById("youtubeMainLink");
+            const ytSub = document.getElementById("subscribeYoutubeBtn");
+            const ytPreview = document.getElementById("youtubeUrlPreview");
+            if (ytMain) ytMain.href = currentConfig.youtubeUrl;
+            if (ytSub) {
+                const subUrl = currentConfig.youtubeUrl.includes("sub_confirmation")
+                    ? currentConfig.youtubeUrl
+                    : currentConfig.youtubeUrl + (currentConfig.youtubeUrl.includes("?") ? "&" : "?") + "sub_confirmation=1";
+                ytSub.href = subUrl;
+            }
+            if (ytPreview) ytPreview.textContent = currentConfig.youtubeUrl.replace(/^https?:\/\//i, "");
+
+            const fbMain = document.getElementById("facebookMainLink");
+            const fbFollow = document.getElementById("followFacebookBtn");
+            const fbPreview = document.getElementById("facebookUrlPreview");
+            if (fbMain) fbMain.href = currentConfig.facebookUrl;
+            if (fbFollow) fbFollow.href = currentConfig.facebookUrl;
+            if (fbPreview) fbPreview.textContent = currentConfig.facebookUrl.replace(/^https?:\/\//i, "");
+
+            const ytInput = document.getElementById("adminYoutubeInput");
+            const fbInput = document.getElementById("adminFacebookInput");
+            if (ytInput) ytInput.value = currentConfig.youtubeUrl;
+            if (fbInput) fbInput.value = currentConfig.facebookUrl;
+
+            filterFiles();
+            if (isAdmin) {
+                renderAdminFilesList();
+            }
+        }
+
+        // Persist updated configuration to Firestore (if available) and localStorage
+        async function persistConfig(updatedCfg) {
+            applyConfigToUI(updatedCfg);
+            if (siteDocRef && dbConnected) {
+                try {
+                    await setDoc(siteDocRef, {
+                        ...currentConfig,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                    updateDbStatusUI(true, "Database: Saved");
+                } catch (err) {
+                    console.error("Failed to sync config to database:", err);
+                    updateDbStatusUI(false, "Database: Local Fallback");
+                    triggerActionToast("Saved locally (Database write failed)", true);
+                }
+            }
+        }
+
+        // Normalize Google Drive links so view/open links work reliably for downloads
+        function normalizeDriveUrl(rawUrl) {
+            const safeUrl = sanitizeUrl(rawUrl, "https://drive.google.com");
+            const fileMatch = safeUrl.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+            if (fileMatch && fileMatch[1]) {
+                return `https://drive.google.com/file/d/${fileMatch[1]}/view?usp=sharing`;
+            }
+            const idParamMatch = safeUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
+            if (/drive\.google\.com/i.test(safeUrl) && idParamMatch && idParamMatch[1]) {
+                return `https://drive.google.com/file/d/${idParamMatch[1]}/view?usp=sharing`;
+            }
+            return safeUrl;
+        }
+
+        // Manual sync button handler inside Admin modal
+        window.syncNowWithDatabase = async function () {
+            if (!isAdmin) return;
+            if (!siteDocRef || !dbConnected) {
+                await initCloudSync();
+            }
+            if (siteDocRef && dbConnected) {
+                await persistConfig(currentConfig);
+                triggerActionToast("All site data synced with Database!");
+            } else {
+                triggerActionToast("Saved to browser storage (Check Firebase rules if offline).");
+            }
+        };
+
+        // Live Read/Write diagnostic test for Firebase Firestore connection
+        window.testDatabaseConnection = async function () {
+            if (!isAdmin) return;
+            const box = document.getElementById("dbTestResultBox");
+            if (box) {
+                box.classList.remove("hidden");
+                box.innerHTML = `<span class="text-cyan-300 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Testing Database Read & Write connection...</span>`;
+            }
+
+            if (!siteDocRef || !dbConnected) {
+                await initCloudSync();
+            }
+
+            if (!siteDocRef || !db) {
+                if (box) {
+                    box.innerHTML = `
+                        <div class="text-amber-400 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Not Connected to External Firebase Database</div>
+                        <div class="text-slate-300">Check your internet connection or Firebase Firestore security rules.</div>
+                    `;
+                }
+                triggerActionToast("Database not connected yet.", true);
+                return;
+            }
+
+            try {
+                const startTime = performance.now();
+                const testDocRef = doc(db, siteDocRef.parent.path, "_connection_test");
+                const pingPayload = { pingAt: Date.now(), status: "ok" };
+                await setDoc(testDocRef, pingPayload, { merge: true });
+                const readSnap = await getDoc(testDocRef);
+                const latencyMs = Math.round(performance.now() - startTime);
+
+                if (readSnap.exists()) {
+                    updateDbStatusUI(true, "Database: Connected & Synced");
+                    if (box) {
+                        box.innerHTML = `
+                            <div class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i> Database Connection Verified! (${latencyMs} ms)</div>
+                            <div class="text-slate-300">Project ID: <code class="text-cyan-300">${escapeHtml(db.app.options.projectId || "syberhack-72dff")}</code> • Read &amp; Write permissions are working properly.</div>
+                        `;
+                    }
+                    triggerActionToast(`Database Connected! (${latencyMs}ms)`);
+                } else {
+                    throw new Error("Verification document could not be read back.");
+                }
+            } catch (err) {
+                console.error("Database connection test failed:", err);
+                updateDbStatusUI(false, "Database: Connection Error");
+                if (box) {
+                    box.innerHTML = `
+                        <div class="text-rose-400 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> Database Read/Write Failed</div>
+                        <div class="text-slate-300">${escapeHtml(err?.message || "Permission denied or network error. Check Firestore Rules and Anonymous Auth.")}</div>
+                    `;
+                }
+                triggerActionToast("Database test failed. Check Firestore rules.", true);
+            }
+        };
+
+        // Render downloadable files list
+        function renderFiles(filesToShow) {
+            const container = document.getElementById("downloadFilesList");
+            const badge = document.getElementById("fileCountBadge");
+            if (!container || !badge) return;
+
+            const totalFiles = currentConfig.files.length;
+            badge.textContent = `${totalFiles} ${totalFiles === 1 ? "File" : "Files"}`;
+
+            if (!filesToShow.length) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl bg-slate-950/60 border border-dashed border-slate-800 text-slate-400 text-sm">
+                        <i class="fa-solid fa-folder-open text-2xl mb-2 text-slate-500 block"></i>
+                        No matching files found in Download Center.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filesToShow.map((file) => {
+                const safeName = escapeHtml(file.name);
+                const resolvedUrl = normalizeDriveUrl(file.url);
+                const safeHref = escapeHtml(resolvedUrl);
+                const safeDisplayUrl = escapeHtml(resolvedUrl);
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-slate-800 hover:border-cyan-500/35 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 flex items-center justify-center shrink-0">
+                                <i class="fa-brands fa-google-drive text-lg"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-white text-sm sm:text-base truncate">${safeName}</div>
+                                <div class="text-xs text-cyan-300/80 truncate">${safeDisplayUrl}</div>
+                            </div>
+                        </div>
+                        <a
+                            href="${safeHref}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-md shadow-cyan-500/20 transition"
+                        >
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download</span>
+                        </a>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Filter files by search input
+        window.filterFiles = function () {
+            const input = document.getElementById("fileSearchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            const term = (input?.value || "").trim().toLowerCase();
+
+            if (clearBtn) {
+                clearBtn.classList.toggle("hidden", term.length === 0);
+            }
+
+            if (!term) {
+                renderFiles(currentConfig.files);
+                return;
+            }
+
+            const filtered = currentConfig.files.filter((f) =>
+                String(f.name || "").toLowerCase().includes(term)
+            );
+            renderFiles(filtered);
+        };
+
+        // Clear search query
+        window.clearSearch = function () {
+            const input = document.getElementById("fileSearchInput");
+            if (input) {
+                input.value = "";
+            }
+            window.filterFiles();
+        };
+
+        // Render feedback comments list
+        function renderComments() {
+            const container = document.getElementById("feedbackCommentsList");
+            const badge = document.getElementById("commentCountBadge");
+            if (!container || !badge) return;
+
+            badge.textContent = `${currentComments.length} ${currentComments.length === 1 ? "Comment" : "Comments"}`;
+
+            if (!currentComments.length) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl bg-slate-950/60 border border-dashed border-slate-800 text-slate-400 text-sm">
+                        No comments yet. Be the first to share feedback!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = currentComments.map((c) => {
+                const safeName = escapeHtml(c.name || "Visitor");
+                const safeText = escapeHtml(c.text || "");
+                const dateLabel = c.createdAt ? new Date(c.createdAt).toLocaleString() : "";
+                const deleteBtnHtml = isAdmin
+                    ? `<button
+                            type="button"
+                            onclick="deleteFeedback('${escapeHtml(c.id)}')"
+                            title="Delete Comment (Admin Only)"
+                            class="w-8 h-8 rounded-lg bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 flex items-center justify-center transition cursor-pointer shrink-0"
+                        >
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>`
+                    : "";
+
+                return `
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-start justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-sm text-cyan-300">${safeName}</span>
+                                <span class="text-[11px] text-slate-500">${escapeHtml(dateLabel)}</span>
+                            </div>
+                            <p class="text-sm text-slate-200 break-words">${safeText}</p>
+                        </div>
+                        ${deleteBtnHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Submit new feedback comment
+        window.submitFeedback = async function (event) {
+            event.preventDefault();
+            const nameInput = document.getElementById("feedbackNameInput");
+            const textInput = document.getElementById("feedbackTextInput");
+            const name = (nameInput?.value || "").trim();
+            const text = (textInput?.value || "").trim();
+            if (!name || !text) return;
+
+            const newComment = {
+                id: "cmt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+                name,
+                text,
+                createdAt: Date.now()
+            };
+
+            currentComments = sortCommentsNewestFirst([newComment, ...currentComments]);
+            saveLocalComments(currentComments);
+            renderComments();
+            if (isAdmin) renderAdminCommentsList();
+
+            if (textInput) textInput.value = "";
+            triggerActionToast("Feedback posted!");
+
+            if (commentsColRef && dbConnected) {
+                try {
+                    await addDoc(commentsColRef, {
+                        name: newComment.name,
+                        text: newComment.text,
+                        createdAt: newComment.createdAt
+                    });
+                } catch (err) {
+                    console.error("Failed to save comment to database:", err);
+                }
+            }
+        };
+
+        // Delete a single comment (Admin only)
+        window.deleteFeedback = async function (commentId) {
+            if (!isAdmin) {
+                triggerActionToast("Admin access required to delete comments.", true);
+                return;
+            }
+
+            currentComments = currentComments.filter((c) => c.id !== commentId);
+            saveLocalComments(currentComments);
+            renderComments();
+            renderAdminCommentsList();
+            triggerActionToast("Comment deleted.");
+
+            if (commentsColRef && dbConnected && commentId) {
+                try {
+                    await deleteDoc(doc(commentsColRef, commentId));
+                } catch (err) {
+                    console.warn("Database comment delete note:", err);
+                }
+            }
+        };
+
+        // Clear all comments (Admin only)
+        window.clearAllFeedbacks = async function () {
+            if (!isAdmin) {
+                triggerActionToast("Admin access required.", true);
+                return;
+            }
+
+            currentComments = [];
+            saveLocalComments(currentComments);
+            renderComments();
+            renderAdminCommentsList();
+            triggerActionToast("All comments cleared.");
+
+            if (commentsColRef && dbConnected) {
+                try {
+                    const snap = await getDocs(commentsColRef);
+                    const deletions = snap.docs.map((d) => deleteDoc(d.ref));
+                    await Promise.all(deletions);
+                } catch (err) {
+                    console.error("Failed to clear database comments:", err);
+                }
+            }
+        };
+
+        // Admin auth button handler
+        window.handleAdminAuthClick = function () {
+            if (isAdmin) {
+                isAdmin = false;
+                sessionStorage.removeItem(STORAGE_ADMIN_KEY);
+                window.closeAdminModal();
+                applyAdminModeUI();
+                triggerActionToast("Admin session locked.");
+            } else {
+                window.openLoginModal();
+            }
+        };
+
+        // Open Admin Login modal
+        window.openLoginModal = function () {
+            const modal = document.getElementById("loginModal");
+            const errEl = document.getElementById("loginErrorMsg");
+            const passInput = document.getElementById("adminPasswordInput");
+            if (errEl) {
+                errEl.classList.add("hidden");
+                errEl.textContent = "";
+            }
+            if (passInput) passInput.value = "";
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+                setTimeout(() => passInput?.focus(), 50);
+            }
+        };
+
+        // Close Admin Login modal
+        window.closeLoginModal = function () {
+            const modal = document.getElementById("loginModal");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        };
+
+        // Validate Admin password
+        window.submitAdminPassword = function (event) {
+            event.preventDefault();
+            const input = document.getElementById("adminPasswordInput");
+            const errEl = document.getElementById("loginErrorMsg");
+            const entered = (input?.value || "").trim();
+
+            if (entered === ADMIN_PASSWORD) {
+                isAdmin = true;
+                sessionStorage.setItem(STORAGE_ADMIN_KEY, "true");
+                window.closeLoginModal();
+                applyAdminModeUI();
+                triggerActionToast("Welcome Admin! Editing unlocked.");
+            } else if (errEl) {
+                errEl.textContent = "Incorrect password. Please try again.";
+                errEl.classList.remove("hidden");
+            }
+        };
+
+        // Open Admin Manage modal
+        window.openAdminModal = function () {
+            if (!isAdmin) {
+                window.openLoginModal();
+                return;
+            }
+            const ytInput = document.getElementById("adminYoutubeInput");
+            const fbInput = document.getElementById("adminFacebookInput");
+            const fbConfigInput = document.getElementById("adminFirebaseConfigInput");
+            if (ytInput) ytInput.value = currentConfig.youtubeUrl;
+            if (fbInput) fbInput.value = currentConfig.facebookUrl;
+            if (fbConfigInput) {
+                const savedFb = localStorage.getItem(STORAGE_FIREBASE_KEY);
+                fbConfigInput.value = savedFb || "";
+            }
+            renderAdminFilesList();
+            renderAdminCommentsList();
+
+            const modal = document.getElementById("adminModal");
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+        };
+
+        // Parse JSON or JS object literal pasted from Firebase Console
+        function parseFirebaseConfigInput(rawText) {
+            const trimmed = String(rawText || "").trim();
+            if (!trimmed) return null;
+
+            let candidate = trimmed
+                .replace(/^\s*(const|let|var)\s+[a-zA-Z0-9_$]+\s*=\s*/i, "")
+                .replace(/;\s*$/, "")
+                .trim();
+
+            try {
+                return JSON.parse(candidate);
+            } catch (_) {}
+
+            try {
+                const jsonReady = candidate
+                    .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
+                    .replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_, str) => {
+                        const escaped = str.replace(/"/g, '\\"');
+                        return `"${escaped}"`;
+                    })
+                    .replace(/,\s*([}\]])/g, "$1");
+
+                return JSON.parse(jsonReady);
+            } catch (_) {
+                const fn = new Function(`"use strict"; return (${candidate});`);
+                const evaluated = fn();
+                if (!evaluated || typeof evaluated !== "object" || Array.isArray(evaluated)) {
+                    throw new Error("Config must be an object");
+                }
+                return evaluated;
+            }
+        }
+
+        // Save and connect custom Firebase Firestore configuration
+        window.saveAndConnectFirebaseConfig = async function () {
+            if (!isAdmin) return;
+            const input = document.getElementById("adminFirebaseConfigInput");
+            const rawValue = (input?.value || "").trim();
+            if (!rawValue) {
+                triggerActionToast("Please paste a Firebase config first.", true);
+                return;
+            }
+            try {
+                const parsed = parseFirebaseConfigInput(rawValue);
+                if (!parsed?.apiKey || !parsed?.projectId) {
+                    triggerActionToast("Invalid config: apiKey and projectId are required.", true);
+                    return;
+                }
+                localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(parsed));
+                window.__CUSTOM_FIREBASE_CONFIG__ = parsed;
+                triggerActionToast("Connecting to Firebase Firestore...");
+                await initCloudSync();
+            } catch (err) {
+                console.error("Firebase config parse error:", err);
+                triggerActionToast("Could not read Firebase config format.", true);
+            }
+        };
+
+        // Clear custom Firebase configuration and revert to built-in default config
+        window.clearCustomFirebaseConfig = async function () {
+            if (!isAdmin) return;
+            localStorage.removeItem(STORAGE_FIREBASE_KEY);
+            window.__CUSTOM_FIREBASE_CONFIG__ = null;
+            const input = document.getElementById("adminFirebaseConfigInput");
+            if (input) input.value = "";
+            dbConnected = false;
+            siteDocRef = null;
+            commentsColRef = null;
+            await initCloudSync();
+            triggerActionToast("Reverted to built-in Firebase project (syberhack-72dff).");
+        };
+
+        // Close Admin Manage modal
+        window.closeAdminModal = function () {
+            const modal = document.getElementById("adminModal");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        };
+
+        // Save social links from Admin modal
+        window.saveSocialLinks = async function () {
+            if (!isAdmin) return;
+            const ytInput = document.getElementById("adminYoutubeInput");
+            const fbInput = document.getElementById("adminFacebookInput");
+            const updated = {
+                ...currentConfig,
+                youtubeUrl: sanitizeUrl(ytInput?.value, DEFAULT_CONFIG.youtubeUrl),
+                facebookUrl: sanitizeUrl(fbInput?.value, DEFAULT_CONFIG.facebookUrl)
+            };
+            await persistConfig(updated);
+            triggerActionToast("Social links saved!");
+        };
+
+        // Add a new Google Drive file from Admin modal
+        window.addNewDriveFile = async function () {
+            if (!isAdmin) return;
+            const nameInput = document.getElementById("newFileNameInput");
+            const urlInput = document.getElementById("newFileUrlInput");
+            const name = (nameInput?.value || "").trim();
+            const rawUrl = (urlInput?.value || "").trim();
+
+            if (!name || !rawUrl) {
+                triggerActionToast("Please enter both file name and Google Drive URL.", true);
+                return;
+            }
+
+            const newFile = {
+                id: "file-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                name,
+                url: normalizeDriveUrl(rawUrl)
+            };
+
+            const updated = {
+                ...currentConfig,
+                files: [newFile, ...currentConfig.files]
+            };
+
+            if (nameInput) nameInput.value = "";
+            if (urlInput) urlInput.value = "";
+
+            const searchInput = document.getElementById("fileSearchInput");
+            if (searchInput && searchInput.value.trim()) {
+                searchInput.value = "";
+            }
+
+            await persistConfig(updated);
+            window.closeAdminModal();
+            triggerActionToast("Google Drive link saved & shown in Download Center!");
+        };
+
+        // Remove a Google Drive file from Admin modal
+        window.removeDriveFile = async function (fileId) {
+            if (!isAdmin) return;
+            const updated = {
+                ...currentConfig,
+                files: currentConfig.files.filter((f) => f.id !== fileId)
+            };
+            await persistConfig(updated);
+            triggerActionToast("File removed.");
+        };
+
+        // Render files list inside Admin modal
+        function renderAdminFilesList() {
+            const container = document.getElementById("adminFilesList");
+            if (!container) return;
+
+            if (!currentConfig.files.length) {
+                container.innerHTML = `<div class="text-xs text-slate-400">No files added yet.</div>`;
+                return;
+            }
+
+            container.innerHTML = currentConfig.files.map((f) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+                    <div class="truncate">
+                        <span class="font-semibold text-white">${escapeHtml(f.name)}</span>
+                        <span class="text-slate-400 ml-2">${escapeHtml(f.url)}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="removeDriveFile('${escapeHtml(f.id)}')"
+                        class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-semibold transition cursor-pointer shrink-0"
+                    >
+                        Remove
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        // Render comments list inside Admin modal
+        function renderAdminCommentsList() {
+            const container = document.getElementById("adminCommentsList");
+            if (!container) return;
+
+            if (!currentComments.length) {
+                container.innerHTML = `<div class="text-xs text-slate-400">No comments available.</div>`;
+                return;
+            }
+
+            container.innerHTML = currentComments.map((c) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+                    <div class="truncate">
+                        <span class="font-bold text-cyan-300">${escapeHtml(c.name)}:</span>
+                        <span class="text-slate-200 ml-1">${escapeHtml(c.text)}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="deleteFeedback('${escapeHtml(c.id)}')"
+                        class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-semibold transition cursor-pointer shrink-0"
+                    >
+                        Delete
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        // Trigger hidden file input for Cover or Profile image
+        window.triggerImageUpload = function (kind) {
+            if (!isAdmin) {
+                window.openLoginModal();
+                return;
+            }
+            const inputId = kind === "cover" ? "coverFileInput" : "profileFileInput";
+            document.getElementById(inputId)?.click();
+        };
+
+        // Compress selected image via canvas to keep payload lightweight
+        function compressImageFile(file, maxWidth, maxHeight, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxWidth || height > maxHeight) {
+                            const ratio = Math.min(maxWidth / width, maxHeight / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext("2d");
+                        if (!ctx) {
+                            reject(new Error("Canvas context unavailable"));
+                            return;
+                        }
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = () => reject(new Error("Invalid image file"));
+                    img.src = String(reader.result || "");
+                };
+                reader.onerror = () => reject(new Error("Failed to read file"));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Handle Cover or Profile image upload
+        window.handleImageSelected = async function (event, kind) {
+            if (!isAdmin) return;
+            const file = event.target?.files?.[0];
+            event.target.value = "";
+            if (!file) return;
+
+            try {
+                triggerActionToast("Updating image...");
+                const dataUrl = kind === "cover"
+                    ? await compressImageFile(file, 1200, 480, 0.82)
+                    : await compressImageFile(file, 360, 360, 0.85);
+
+                const updated = {
+                    ...currentConfig,
+                    [kind === "cover" ? "coverImage" : "profileImage"]: dataUrl
+                };
+                await persistConfig(updated);
+                triggerActionToast(kind === "cover" ? "Cover image updated!" : "Profile picture updated!");
+            } catch (err) {
+                console.error("Image upload error:", err);
+                triggerActionToast("Could not update image. Try a smaller photo.", true);
+            }
+        };
+
+        // Generate and download a standalone HTML file with current config baked in
+        window.downloadReadyToHostHtml = function () {
+            if (!isAdmin) {
+                triggerActionToast("Admin access required.", true);
+                return;
+            }
+            try {
+                const payload = JSON.stringify({
+                    coverImage: currentConfig.coverImage,
+                    profileImage: currentConfig.profileImage,
+                    youtubeUrl: currentConfig.youtubeUrl,
+                    facebookUrl: currentConfig.facebookUrl,
+                    files: currentConfig.files
+                });
+                const rawHtml = document.documentElement.outerHTML;
+                const injection = `<script>window.__CYBERHACK_BAKED_CONFIG__ = ${payload};<\/script>`;
+                const finalHtml = "<!DOCTYPE html>\n" + rawHtml.replace("</body>", `${injection}\n</body>`);
+                const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "index.html";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+                triggerActionToast("Downloaded ready-to-host index.html!");
+            } catch (err) {
+                console.error("Failed to generate hosted HTML:", err);
+                triggerActionToast("Could not export HTML file.", true);
+            }
+        };
+
+        // Initialize Firebase / Firestore database automatically on every load
+        async function initCloudSync() {
+            try {
+                if (unsubSiteSnapshot) { unsubSiteSnapshot(); unsubSiteSnapshot = null; }
+                if (unsubCommentsSnapshot) { unsubCommentsSnapshot(); unsubCommentsSnapshot = null; }
+
+                const customSaved = safeJsonParse(localStorage.getItem(STORAGE_FIREBASE_KEY), null);
+                const rawFirebaseConfig =
+                    window.__CUSTOM_FIREBASE_CONFIG__ ||
+                    customSaved ||
+                    BUILTIN_FIREBASE_CONFIG;
+
+                const firebaseConfig =
+                    typeof rawFirebaseConfig === "string"
+                        ? JSON.parse(rawFirebaseConfig)
+                        : rawFirebaseConfig;
+
+                if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId) {
+                    updateDbStatusUI(false, "Database: Local Storage");
+                    return;
+                }
+
+                // Clean up any existing Firebase app instance before re-initializing
+                const existingApps = getApps();
+                for (const existingApp of existingApps) {
+                    await deleteApp(existingApp);
+                }
+
+                const appId = "cyberhack-sl-portal";
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+
+                // Sign in anonymously so Firestore rules allow reading/writing
+                try {
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn("Anonymous auth skipped or disabled (continuing if Firestore rules are public):", authErr);
+                }
+
+                db = getFirestore(app);
+                siteDocRef = doc(db, "artifacts", appId, "public", "data", "siteConfig", "main");
+                commentsColRef = collection(db, "artifacts", appId, "public", "data", "feedbacks");
+
+                const initialDoc = await getDoc(siteDocRef);
+                if (initialDoc.exists()) {
+                    applyConfigToUI({ ...currentConfig, ...initialDoc.data() });
+                } else {
+                    await setDoc(siteDocRef, {
+                        ...currentConfig,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+
+                updateDbStatusUI(true, "Database: Connected & Synced");
+
+                unsubSiteSnapshot = onSnapshot(
+                    siteDocRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            applyConfigToUI({ ...currentConfig, ...snap.data() });
+                            updateDbStatusUI(true, "Database: Connected & Synced");
+                        }
+                    },
+                    (err) => {
+                        console.error("Site config snapshot error:", err);
+                        updateDbStatusUI(false, "Database: Sync Paused");
+                    }
+                );
+
+                unsubCommentsSnapshot = onSnapshot(
+                    commentsColRef,
+                    (snap) => {
+                        const cloudComments = snap.docs.map((d) => ({
+                            id: d.id,
+                            ...d.data()
+                        }));
+                        if (cloudComments.length > 0) {
+                            currentComments = sortCommentsNewestFirst(cloudComments);
+                            saveLocalComments(currentComments);
+                            renderComments();
+                            if (isAdmin) renderAdminCommentsList();
+                        }
+                    },
+                    (err) => {
+                        console.error("Comments snapshot error:", err);
+                    }
+                );
+            } catch (err) {
+                console.warn("Database connection issue:", err);
+                updateDbStatusUI(false, "Database: Connection Error");
+            }
+        }
+
+        // Bootstrap initial UI immediately and connect to Firebase automatically
+        const bakedConfig = window.__CYBERHACK_BAKED_CONFIG__;
+        if (bakedConfig && typeof bakedConfig === "object") {
+            applyConfigToUI({ ...currentConfig, ...bakedConfig });
+        } else {
+            applyConfigToUI(currentConfig);
+        }
+
+        renderComments();
+        applyAdminModeUI();
+        initCloudSync();
+    </script>
+</body>
+</html>
